@@ -4,6 +4,8 @@ import com.sungwoong.steamrank.steam.client.SteamApiClient;
 import com.sungwoong.steamrank.steam.dto.GameReviewSummary;
 import com.sungwoong.steamrank.steam.dto.SteamReviewResponse.ReviewStats;
 import org.springframework.stereotype.Service;
+import java.util.Comparator;
+import java.util.List;
 
 @Service
 public class SteamService {
@@ -32,5 +34,19 @@ public class SteamService {
                 stats.totalReviews(),
                 positiveRate
         );
+    }
+
+    public List<GameReviewSummary> getRankings() {
+        return List.of(
+                        getReviews(620),
+                        getReviews(570),
+                        getReviews(730)
+                ).stream()
+                .sorted(
+                        Comparator.comparingDouble(
+                                GameReviewSummary::positiveRate
+                        ).reversed()
+                )
+                .toList();
     }
 }
