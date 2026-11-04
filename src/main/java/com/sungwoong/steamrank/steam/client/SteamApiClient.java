@@ -4,12 +4,24 @@ import com.sungwoong.steamrank.steam.dto.SteamReviewResponse;
 import com.sungwoong.steamrank.steam.dto.SteamReviewResponse.ReviewStats;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.beans.factory.annotation.Value;
+import com.sungwoong.steamrank.steam.dto.SteamAppListResponse;
 
 @Component
 public class SteamApiClient {
 
     private final RestClient restClient =
             RestClient.create("https://api.steampowered.com");
+
+    private final String apiKey;
+
+    public SteamApiClient(@Value("${STEAM_API_KEY}") String apiKey) {
+        if (apiKey.isBlank()) {
+            throw new IllegalStateException("STEAM_API_KEY가 비어 있습니다.");
+        }
+
+        this.apiKey = apiKey;
+    }
 
     public ReviewStats getReviewStats(int appId) {
         String inputJson = """
@@ -36,5 +48,45 @@ public class SteamApiClient {
         }
 
         return result.response().querySummary();
+    }
+
+    public String getAppName(int appId) {
+        if (appId <= 0) {
+            throw new IllegalArgumentException("게임 ID는 양수여야 합니다.");
+        }
+
+        String inputJson = """
+                {
+                    "include_games": true,
+                    "last_appid": %d,
+                    "max_results": 1
+                }
+                """.formatted(appId - 1);
+
+        SteamAppListResponse result = restClient.get()
+                .uri(builder -> builder
+                        .path("/IStoreService/GetAppList/v1/")
+                        .queryParam("input_json", "{input}")
+                        .build(inputJson))
+                .header("x-webapi-key", apiKey)
+                .retrieve()
+                .body(SteamAppListResponse.class);
+
+        if (result == null
+                || result.response() == null
+                || result.response().apps() == null) {
+            throw new IllegalStateException("스팀 게임 목록 응답이 없습니다.");
+        }
+
+        return result.response().apps().stream()
+                .filter(app -> app.appId() == appId)
+                .map(app -> app.name())
+                .filter(name -> name != null && !name.isBlank())
+                .findFirst()
+                .orElseThrow(() ->
+                        new IllegalStateException(
+                                "게임 이름을 찾을 수 없습니다. 게임 ID: " + appId
+                        )
+                );
     }
 }

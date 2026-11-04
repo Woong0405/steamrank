@@ -28,7 +28,7 @@ public class SteamService {
 
         return new GameReviewSummary(
                 appId,
-                "게임 ID: " + appId,
+                steamApiClient.getAppName(appId),
                 stats.totalPositive(),
                 stats.totalNegative(),
                 stats.totalReviews(),
