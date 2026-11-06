@@ -6,6 +6,8 @@ import com.sungwoong.steamrank.steam.dto.SteamReviewResponse.ReviewStats;
 import org.springframework.stereotype.Service;
 import java.util.Comparator;
 import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class SteamService {
@@ -17,6 +19,12 @@ public class SteamService {
     }
 
     public GameReviewSummary getReviews(int appId) {
+        if (appId <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "게임 ID는 양수여야 합니다."
+            );
+        }
         ReviewStats stats = steamApiClient.getReviewStats(appId);
 
         double positiveRate = stats.totalReviews() == 0
