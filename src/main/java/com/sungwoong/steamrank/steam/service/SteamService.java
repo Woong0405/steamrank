@@ -52,11 +52,8 @@ public class SteamService {
     }
 
     public List<GameReviewSummary> getRankings() {
-        return List.of(
-                        getReviews(620),
-                        getReviews(570),
-                        getReviews(730)
-                ).stream()
+        return gameRepository.findAll().stream()
+                .map(this::toSummary)
                 .sorted(
                         Comparator.comparingDouble(
                                 GameReviewSummary::positiveRate
@@ -64,6 +61,7 @@ public class SteamService {
                 )
                 .toList();
     }
+
     public GameReviewSummary refreshGame(int appId) {
         GameReviewSummary summary = getReviews(appId);
 
@@ -78,5 +76,23 @@ public class SteamService {
         gameRepository.save(game);
 
         return summary;
+    }
+
+    private GameReviewSummary toSummary(Game game) {
+        double positiveRate = game.getTotalReviews() == 0
+                ? 0.0
+                : Math.round(
+                game.getPositiveReviews() * 10000.0
+                        / game.getTotalReviews()
+        ) / 100.0;
+
+        return new GameReviewSummary(
+                game.getAppId(),
+                game.getName(),
+                game.getPositiveReviews(),
+                game.getNegativeReviews(),
+                game.getTotalReviews(),
+                positiveRate
+        );
     }
 }
