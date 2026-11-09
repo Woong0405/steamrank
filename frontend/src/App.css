@@ -87,3 +87,30 @@ tbody tr:last-child td {
     font-size: 28px;
   }
 }
+a {
+  color: #8acbff;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+a:focus-visible {
+  outline: 2px solid #8acbff;
+  outline-offset: 4px;
+}
+
+main > a {
+  display: inline-block;
+  margin-bottom: 24px;
+}
+
+dt {
+  margin-top: 20px;
+  color: #a8b9ca;
+}
+
+dd {
+  margin: 6px 0 0;
+}
