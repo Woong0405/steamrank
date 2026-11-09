@@ -6,6 +6,7 @@ import com.sungwoong.steamrank.steam.dto.GameReviewSummary;
 import com.sungwoong.steamrank.steam.service.SteamService;
 import java.util.List;
 import org.springframework.web.bind.annotation.PostMapping;
+import com.sungwoong.steamrank.steam.dto.GameRefreshResult;
 
 @RestController
 public class SteamController {
@@ -34,7 +35,7 @@ public class SteamController {
     }
 
     @PostMapping("/api/steam/games/refresh")
-    public List<GameReviewSummary> refreshAllGames() {
+    public GameRefreshResult refreshAllGames() {
         return steamService.refreshAllGames();
     }
 }

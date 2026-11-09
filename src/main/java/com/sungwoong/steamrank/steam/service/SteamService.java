@@ -12,12 +12,19 @@ import com.sungwoong.steamrank.steam.entity.Game;
 import com.sungwoong.steamrank.steam.repository.GameRepository;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import com.sungwoong.steamrank.steam.dto.GameRefreshResult;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
 
 @Service
 public class SteamService {
 
     private final SteamApiClient steamApiClient;
     private final GameRepository gameRepository;
+    private static final Logger log =
+            LoggerFactory.getLogger(SteamService.class);
 
     public SteamService(
             SteamApiClient steamApiClient,
@@ -100,13 +107,35 @@ public class SteamService {
         );
     }
 
-    public List<GameReviewSummary> refreshAllGames() {
+    public GameRefreshResult refreshAllGames() {
         List<Integer> appIds = gameRepository.findAll().stream()
                 .map(Game::getAppId)
+                .sorted()
                 .toList();
 
-        return appIds.stream()
-                .map(this::refreshGame)
-                .toList();
+        int successCount = 0;
+        List<Integer> failedAppIds = new ArrayList<>();
+
+        for (Integer appId : appIds) {
+            try {
+                refreshGame(appId);
+                successCount++;
+            } catch (RuntimeException exception) {
+                failedAppIds.add(appId);
+
+                log.warn(
+                        "게임 갱신 실패: appId={}",
+                        appId,
+                        exception
+                );
+            }
+        }
+
+        return new GameRefreshResult(
+                appIds.size(),
+                successCount,
+                failedAppIds.size(),
+                List.copyOf(failedAppIds)
+        );
     }
 }
