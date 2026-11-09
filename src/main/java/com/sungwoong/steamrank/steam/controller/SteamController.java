@@ -38,4 +38,11 @@ public class SteamController {
     public GameRefreshResult refreshAllGames() {
         return steamService.refreshAllGames();
     }
+
+    @GetMapping("/api/steam/games/{appId}")
+    public GameReviewSummary getGame(
+            @PathVariable("appId") int appId
+    ) {
+        return steamService.getGame(appId);
+    }
 }

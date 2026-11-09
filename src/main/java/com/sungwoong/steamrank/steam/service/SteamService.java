@@ -138,4 +138,23 @@ public class SteamService {
                 List.copyOf(failedAppIds)
         );
     }
+
+    public GameReviewSummary getGame(int appId) {
+        if (appId <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "게임 ID는 양수여야 합니다."
+            );
+        }
+
+        Game game = gameRepository.findById(appId)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "저장된 게임이 없습니다. 게임 ID: " + appId
+                        )
+                );
+
+        return toSummary(game);
+    }
 }
