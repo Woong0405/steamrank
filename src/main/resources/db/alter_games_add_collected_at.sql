@@ -1,0 +1,2 @@
+ALTER TABLE games
+    ADD COLUMN collected_at DATETIME(6) NULL;

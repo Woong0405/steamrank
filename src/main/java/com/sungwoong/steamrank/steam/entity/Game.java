@@ -5,6 +5,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+
 @Entity
 @Table(name = "games")
 public class Game {
@@ -25,6 +28,9 @@ public class Game {
     @Column(name = "total_reviews", nullable = false)
     private long totalReviews;
 
+    @Column(name = "collected_at")
+    private LocalDateTime collectedAt;
+
     protected Game() {
     }
 
@@ -40,6 +46,7 @@ public class Game {
         this.positiveReviews = positiveReviews;
         this.negativeReviews = negativeReviews;
         this.totalReviews = totalReviews;
+        this.collectedAt = LocalDateTime.now(ZoneId.of("Asia/Seoul"));
     }
 
     public Integer getAppId() {
@@ -60,5 +67,9 @@ public class Game {
 
     public long getTotalReviews() {
         return totalReviews;
+    }
+
+    public LocalDateTime getCollectedAt() {
+        return collectedAt;
     }
 }

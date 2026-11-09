@@ -10,6 +10,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import com.sungwoong.steamrank.steam.entity.Game;
 import com.sungwoong.steamrank.steam.repository.GameRepository;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Service
 public class SteamService {
@@ -47,7 +49,8 @@ public class SteamService {
                 stats.totalPositive(),
                 stats.totalNegative(),
                 stats.totalReviews(),
-                positiveRate
+                positiveRate,
+                LocalDateTime.now(ZoneId.of("Asia/Seoul"))
         );
     }
 
@@ -73,9 +76,9 @@ public class SteamService {
                 summary.totalReviews()
         );
 
-        gameRepository.save(game);
+        Game savedGame = gameRepository.save(game);
 
-        return summary;
+        return toSummary(savedGame);
     }
 
     private GameReviewSummary toSummary(Game game) {
@@ -92,7 +95,8 @@ public class SteamService {
                 game.getPositiveReviews(),
                 game.getNegativeReviews(),
                 game.getTotalReviews(),
-                positiveRate
+                positiveRate,
+                game.getCollectedAt()
         );
     }
 }
