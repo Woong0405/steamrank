@@ -99,4 +99,14 @@ public class SteamService {
                 game.getCollectedAt()
         );
     }
+
+    public List<GameReviewSummary> refreshAllGames() {
+        List<Integer> appIds = gameRepository.findAll().stream()
+                .map(Game::getAppId)
+                .toList();
+
+        return appIds.stream()
+                .map(this::refreshGame)
+                .toList();
+    }
 }

@@ -32,4 +32,9 @@ public class SteamController {
     ) {
         return steamService.refreshGame(appId);
     }
+
+    @PostMapping("/api/steam/games/refresh")
+    public List<GameReviewSummary> refreshAllGames() {
+        return steamService.refreshAllGames();
+    }
 }
