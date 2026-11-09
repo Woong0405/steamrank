@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import com.sungwoong.steamrank.steam.dto.GameReviewSummary;
 import com.sungwoong.steamrank.steam.service.SteamService;
 import java.util.List;
+import org.springframework.web.bind.annotation.PostMapping;
 
 @RestController
 public class SteamController {
@@ -23,5 +24,12 @@ public class SteamController {
     @GetMapping("/api/steam/rankings")
     public List<GameReviewSummary> getRankings() {
         return steamService.getRankings();
+    }
+
+    @PostMapping("/api/steam/games/{appId}/refresh")
+    public GameReviewSummary refreshGame(
+            @PathVariable("appId") int appId
+    ) {
+        return steamService.refreshGame(appId);
     }
 }

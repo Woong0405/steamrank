@@ -8,14 +8,21 @@ import java.util.Comparator;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import com.sungwoong.steamrank.steam.entity.Game;
+import com.sungwoong.steamrank.steam.repository.GameRepository;
 
 @Service
 public class SteamService {
 
     private final SteamApiClient steamApiClient;
+    private final GameRepository gameRepository;
 
-    public SteamService(SteamApiClient steamApiClient) {
+    public SteamService(
+            SteamApiClient steamApiClient,
+            GameRepository gameRepository
+    ) {
         this.steamApiClient = steamApiClient;
+        this.gameRepository = gameRepository;
     }
 
     public GameReviewSummary getReviews(int appId) {
@@ -56,5 +63,20 @@ public class SteamService {
                         ).reversed()
                 )
                 .toList();
+    }
+    public GameReviewSummary refreshGame(int appId) {
+        GameReviewSummary summary = getReviews(appId);
+
+        Game game = new Game(
+                summary.appId(),
+                summary.name(),
+                summary.positiveReviews(),
+                summary.negativeReviews(),
+                summary.totalReviews()
+        );
+
+        gameRepository.save(game);
+
+        return summary;
     }
 }
