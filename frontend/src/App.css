@@ -298,3 +298,26 @@ dd {
   outline: 2px solid #8acbff;
   outline-offset: 4px;
 }
+
+.ranking-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  color: #b8c9da;
+}
+
+.ranking-filters select {
+  padding: 9px 12px;
+  color: #ffffff;
+  background: #12202e;
+  border: 1px solid #36516b;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.ranking-filters select:focus-visible {
+  outline: 2px solid #8acbff;
+  outline-offset: 4px;
+}

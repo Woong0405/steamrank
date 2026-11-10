@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 const PAGE_SIZE = 20
 const REFRESH_DELAY_MS = 60000
 
-function ReviewRankingPage({ page, onPageChange }) {
+function ReviewRankingPage({ page, minReviews, onPageChange }) {
     const [state, setState] = useState({
         data: null,
         error: '',
@@ -19,6 +19,7 @@ function ReviewRankingPage({ page, onPageChange }) {
                 const params = new URLSearchParams({
                     page: String(page),
                     size: String(PAGE_SIZE),
+                    minReviews: String(minReviews),
                 })
 
                 const response = await fetch(
@@ -62,7 +63,7 @@ function ReviewRankingPage({ page, onPageChange }) {
             controller.abort()
             window.clearTimeout(timerId)
         }
-    }, [page])
+    }, [page, minReviews])
 
     const { data, error } = state
 
@@ -77,7 +78,7 @@ function ReviewRankingPage({ page, onPageChange }) {
     }
 
     return (
-        <section aria-label="평가 순위">
+        <>
             {error && (
                 <p role="alert">
                     최신 조회에 실패해 마지막 결과를 표시합니다.
@@ -87,18 +88,18 @@ function ReviewRankingPage({ page, onPageChange }) {
 
             <div className="ranking-summary">
         <span>
-          리뷰 통계가 저장된 {data.totalElements.toLocaleString('ko-KR')}개 기준
+          조건에 맞는 {data.totalElements.toLocaleString('ko-KR')}개 기준
         </span>
                 <span>긍정 비율순 · 페이지당 {PAGE_SIZE}개</span>
             </div>
 
             {data.content.length === 0 ? (
-                <p>이 페이지에 표시할 게임이 없습니다.</p>
+                <p>조건에 맞는 게임이 없거나 이 페이지에 결과가 없습니다.</p>
             ) : (
                 <div className="table-scroll">
                     <table>
                         <caption className="visually-hidden">
-                            긍정 비율순 평가 순위
+                            최소 리뷰 수 조건을 적용한 긍정 비율순 평가 순위
                         </caption>
 
                         <thead>
@@ -163,22 +164,57 @@ function ReviewRankingPage({ page, onPageChange }) {
             </nav>
 
             <p className="ranking-note">
-                1분마다 현재 페이지를 갱신합니다.
+                수집된 게임·소프트웨어를 대상으로 1분마다 현재 페이지를 갱신합니다.
                 수집이 진행되면서 전체 개수와 순위가 달라질 수 있습니다.
             </p>
-        </section>
+        </>
     )
 }
 
 function ReviewRankingTable() {
-    const [page, setPage] = useState(0)
+    const [filters, setFilters] = useState({
+        page: 0,
+        minReviews: 0,
+    })
+
+    function handleMinReviewsChange(event) {
+        setFilters({
+            page: 0,
+            minReviews: Number(event.target.value),
+        })
+    }
+
+    function handlePageChange(page) {
+        setFilters(previous => ({
+            ...previous,
+            page,
+        }))
+    }
 
     return (
-        <ReviewRankingPage
-            key={page}
-            page={page}
-            onPageChange={setPage}
-        />
+        <section aria-label="평가 순위">
+            <div className="ranking-filters">
+                <label htmlFor="min-reviews">최소 리뷰 수</label>
+
+                <select
+                    id="min-reviews"
+                    value={filters.minReviews}
+                    onChange={handleMinReviewsChange}
+                >
+                    <option value={0}>전체</option>
+                    <option value={100}>100개 이상</option>
+                    <option value={1000}>1,000개 이상</option>
+                    <option value={10000}>10,000개 이상</option>
+                </select>
+            </div>
+
+            <ReviewRankingPage
+                key={`${filters.minReviews}-${filters.page}`}
+                page={filters.page}
+                minReviews={filters.minReviews}
+                onPageChange={handlePageChange}
+            />
+        </section>
     )
 }
 
