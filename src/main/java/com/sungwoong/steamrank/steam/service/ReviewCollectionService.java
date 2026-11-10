@@ -12,7 +12,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -28,6 +31,8 @@ public class ReviewCollectionService {
     private final ReviewCollectionStorageService storageService;
 
     private final AtomicBoolean running = new AtomicBoolean(false);
+
+    private volatile Instant cooldownUntil = Instant.EPOCH;
 
     public ReviewCollectionService(
             SteamApiClient steamApiClient,
@@ -48,6 +53,13 @@ public class ReviewCollectionService {
         }
 
         try {
+            if (Instant.now().isBefore(cooldownUntil)) {
+                throw new ResponseStatusException(
+                        HttpStatus.TOO_MANY_REQUESTS,
+                        "스팀 요청 제한으로 수집을 쉬고 있습니다."
+                );
+            }
+
             return processBatch();
         } finally {
             running.set(false);
@@ -102,6 +114,21 @@ public class ReviewCollectionService {
                         stats.totalReviews()
                 );
             } catch (RuntimeException exception) {
+                boolean rateLimited =
+                        exception instanceof RestClientResponseException response
+                                && response.getStatusCode().value() == 429;
+
+                if (rateLimited) {
+                    cooldownUntil = calculateCooldownUntil(
+                            (RestClientResponseException) exception
+                    );
+
+                    log.warn(
+                            "스팀 요청 제한: {}까지 리뷰 수집을 쉽니다.",
+                            cooldownUntil
+                    );
+                }
+
                 storageService.saveFailure(
                         appId,
                         attemptedAt,
@@ -116,9 +143,7 @@ public class ReviewCollectionService {
                         exception
                 );
 
-                if (exception instanceof RestClientResponseException response
-                        && response.getStatusCode().value() == 429) {
-                    log.warn("스팀 요청 제한 응답으로 이번 수집을 중단합니다.");
+                if (rateLimited) {
                     break;
                 }
             }
@@ -141,6 +166,41 @@ public class ReviewCollectionService {
         );
 
         return result;
+    }
+
+    private Instant calculateCooldownUntil(
+            RestClientResponseException exception
+    ) {
+        Instant now = Instant.now();
+        Instant defaultUntil = now.plusSeconds(15 * 60);
+
+        String retryAfter = exception.getResponseHeaders() == null
+                ? null
+                : exception.getResponseHeaders().getFirst("Retry-After");
+
+        if (retryAfter == null || retryAfter.isBlank()) {
+            return defaultUntil;
+        }
+
+        Instant requestedUntil;
+
+        try {
+            long seconds = Long.parseLong(retryAfter.strip());
+            requestedUntil = now.plusSeconds(seconds);
+        } catch (RuntimeException numericException) {
+            try {
+                requestedUntil = ZonedDateTime.parse(
+                        retryAfter.strip(),
+                        DateTimeFormatter.RFC_1123_DATE_TIME
+                ).toInstant();
+            } catch (RuntimeException dateException) {
+                return defaultUntil;
+            }
+        }
+
+        return requestedUntil.isAfter(defaultUntil)
+                ? requestedUntil
+                : defaultUntil;
     }
 
     public record BatchResult(
