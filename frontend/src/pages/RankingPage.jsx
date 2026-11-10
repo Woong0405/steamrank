@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import GameSearch from '../components/GameSearch.jsx'
+import ReviewRankingTable from '../components/ReviewRankingTable.jsx'
 
 const REFRESH_DELAY_MS = 60000
 
@@ -237,7 +238,11 @@ function RankingPage() {
                 </button>
             </nav>
 
-            <RankingResults key={mode} mode={mode} />
+            {mode === 'players' ? (
+                <RankingResults key="players" mode="players" />
+            ) : (
+                <ReviewRankingTable />
+            )}
         </main>
     )
 }

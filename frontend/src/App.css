@@ -265,3 +265,36 @@ dd {
   color: #a8b9ca;
   font-size: 12px;
 }
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 24px;
+  color: #b8c9da;
+}
+
+.pagination button {
+  padding: 9px 16px;
+  color: #ffffff;
+  background: #245579;
+  border: 1px solid #568bb3;
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pagination button:hover:not(:disabled) {
+  background: #306b96;
+}
+
+.pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pagination button:focus-visible {
+  outline: 2px solid #8acbff;
+  outline-offset: 4px;
+}
