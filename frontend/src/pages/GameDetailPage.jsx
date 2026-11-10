@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 
 const dateFormat = new Intl.DateTimeFormat('ko-KR', {
     timeZone: 'Asia/Seoul',
@@ -24,6 +24,14 @@ function formatPlayerTime(value) {
 
 function GameDetailPage() {
     const { appId } = useParams()
+    const location = useLocation()
+
+    const from = location.state?.from
+    const returnTo = typeof from === 'string'
+    && (from === '/' || from.startsWith('/?'))
+        ? from
+        : '/'
+
     const [result, setResult] = useState(null)
 
     useEffect(() => {
@@ -76,7 +84,7 @@ function GameDetailPage() {
 
     return (
         <main>
-            <Link to="/">← 순위로 돌아가기</Link>
+            <Link to={returnTo}>← 순위로 돌아가기</Link>
 
             {!current && (
                 <p role="status">게임 정보를 불러오는 중입니다...</p>

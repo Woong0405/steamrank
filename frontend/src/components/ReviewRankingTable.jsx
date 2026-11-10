@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 
 const PAGE_SIZE = 20
 const REFRESH_DELAY_MS = 60000
 
 function ReviewRankingPage({ page, minReviews, onPageChange }) {
+    const location = useLocation()
     const [state, setState] = useState({
         data: null,
         error: '',
@@ -117,7 +118,10 @@ function ReviewRankingPage({ page, minReviews, onPageChange }) {
                             <tr key={game.appId}>
                                 <td>{data.page * data.size + index + 1}</td>
                                 <td className="game-name">
-                                    <Link to={`/games/${game.appId}`}>
+                                    <Link
+                                        to={`/games/${game.appId}`}
+                                        state={{ from: location.pathname + location.search }}
+                                    >
                                         {game.name}
                                     </Link>
                                 </td>
@@ -172,23 +176,41 @@ function ReviewRankingPage({ page, minReviews, onPageChange }) {
 }
 
 function ReviewRankingTable() {
-    const [filters, setFilters] = useState({
-        page: 0,
-        minReviews: 0,
-    })
+    const [searchParams, setSearchParams] = useSearchParams()
+
+    const requestedPage = Number(searchParams.get('page') ?? 0)
+
+    const page = Number.isSafeInteger(requestedPage) && requestedPage >= 0
+        ? requestedPage
+        : 0
+
+    const requestedMinReviews =
+        Number(searchParams.get('minReviews') ?? 0)
+
+    const minReviews = [0, 100, 1000, 10000].includes(requestedMinReviews)
+        ? requestedMinReviews
+        : 0
 
     function handleMinReviewsChange(event) {
-        setFilters({
-            page: 0,
-            minReviews: Number(event.target.value),
+        const value = event.target.value
+
+        setSearchParams(previous => {
+            const next = new URLSearchParams(previous)
+            next.set('tab', 'reviews')
+            next.set('minReviews', value)
+            next.set('page', '0')
+            return next
         })
     }
 
-    function handlePageChange(page) {
-        setFilters(previous => ({
-            ...previous,
-            page,
-        }))
+    function handlePageChange(nextPage) {
+        setSearchParams(previous => {
+            const next = new URLSearchParams(previous)
+            next.set('tab', 'reviews')
+            next.set('minReviews', String(minReviews))
+            next.set('page', String(nextPage))
+            return next
+        })
     }
 
     return (
@@ -198,7 +220,7 @@ function ReviewRankingTable() {
 
                 <select
                     id="min-reviews"
-                    value={filters.minReviews}
+                    value={minReviews}
                     onChange={handleMinReviewsChange}
                 >
                     <option value={0}>전체</option>
@@ -209,9 +231,9 @@ function ReviewRankingTable() {
             </div>
 
             <ReviewRankingPage
-                key={`${filters.minReviews}-${filters.page}`}
-                page={filters.page}
-                minReviews={filters.minReviews}
+                key={`${minReviews}-${page}`}
+                page={page}
+                minReviews={minReviews}
                 onPageChange={handlePageChange}
             />
         </section>

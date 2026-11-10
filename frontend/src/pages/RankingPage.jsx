@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import GameSearch from '../components/GameSearch.jsx'
 import ReviewRankingTable from '../components/ReviewRankingTable.jsx'
 
@@ -29,6 +29,7 @@ function formatUpdatedAt(value) {
 }
 
 function RankingResults({ mode }) {
+    const location = useLocation()
     const [state, setState] = useState({
         result: null,
         error: '',
@@ -166,7 +167,10 @@ function RankingResults({ mode }) {
                             <tr key={game.appId}>
                                 <td>{isPlayers ? game.rank : index + 1}</td>
                                 <td className="game-name">
-                                    <Link to={`/games/${game.appId}`}>
+                                    <Link
+                                        to={`/games/${game.appId}`}
+                                        state={{ from: location.pathname + location.search }}
+                                    >
                                         {game.name}
                                     </Link>
                                 </td>
@@ -211,7 +215,19 @@ function RankingResults({ mode }) {
 }
 
 function RankingPage() {
-    const [mode, setMode] = useState('players')
+    const [searchParams, setSearchParams] = useSearchParams()
+
+    const mode = searchParams.get('tab') === 'reviews'
+        ? 'reviews'
+        : 'players'
+
+    function changeMode(nextMode) {
+        setSearchParams(previous => {
+            const next = new URLSearchParams(previous)
+            next.set('tab', nextMode)
+            return next
+        })
+    }
 
     return (
         <main>
@@ -224,7 +240,7 @@ function RankingPage() {
                 <button
                     type="button"
                     aria-pressed={mode === 'players'}
-                    onClick={() => setMode('players')}
+                    onClick={() => changeMode('players')}
                 >
                     동시 접속자
                 </button>
@@ -232,7 +248,7 @@ function RankingPage() {
                 <button
                     type="button"
                     aria-pressed={mode === 'reviews'}
-                    onClick={() => setMode('reviews')}
+                    onClick={() => changeMode('reviews')}
                 >
                     평가
                 </button>
