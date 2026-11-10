@@ -79,6 +79,18 @@ class ReviewCollectionTaskRepositoryTest {
         assertEquals(List.of(10, 20), appIds);
     }
 
+    @Test
+    void 상태별건수와재시도한도도달건수를집계한다() {
+        ReviewCollectionTaskRepository.CollectionCounts counts =
+                repository.getCollectionCounts();
+
+        assertEquals(6L, counts.getTotalCount());
+        assertEquals(1L, counts.getPendingCount());
+        assertEquals(1L, counts.getSuccessCount());
+        assertEquals(4L, counts.getFailureCount());
+        assertEquals(1L, counts.getExhaustedCount());
+    }
+
     private void insertTask(
             int appId,
             String status,

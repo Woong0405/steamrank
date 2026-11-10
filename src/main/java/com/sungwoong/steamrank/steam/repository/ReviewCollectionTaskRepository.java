@@ -27,4 +27,41 @@ public interface ReviewCollectionTaskRepository
             @Param("now") LocalDateTime now,
             Pageable pageable
     );
+
+    @Query("""
+            SELECT
+                COUNT(task) AS totalCount,
+                COALESCE(SUM(
+                    CASE WHEN task.status = 'PENDING' THEN 1 ELSE 0 END
+                ), 0) AS pendingCount,
+                COALESCE(SUM(
+                    CASE WHEN task.status = 'SUCCESS' THEN 1 ELSE 0 END
+                ), 0) AS successCount,
+                COALESCE(SUM(
+                    CASE WHEN task.status = 'FAILED' THEN 1 ELSE 0 END
+                ), 0) AS failureCount,
+                COALESCE(SUM(
+                    CASE
+                        WHEN task.status = 'FAILED'
+                             AND task.attemptCount >= 5
+                        THEN 1
+                        ELSE 0
+                    END
+                ), 0) AS exhaustedCount
+            FROM ReviewCollectionTask task
+            """)
+    CollectionCounts getCollectionCounts();
+
+    interface CollectionCounts {
+
+        long getTotalCount();
+
+        long getPendingCount();
+
+        long getSuccessCount();
+
+        long getFailureCount();
+
+        long getExhaustedCount();
+    }
 }
