@@ -18,9 +18,15 @@ public class SteamReviewRankingController {
 
     @GetMapping("/api/steam/rankings/paged")
     public SteamReviewRankingService.RankingPage getRankings(
-            @RequestParam(name = "page", defaultValue = "0") int page,
-            @RequestParam(name = "size", defaultValue = "20") int size
+            @RequestParam(name = "page", defaultValue = "0")
+            int page,
+
+            @RequestParam(name = "size", defaultValue = "20")
+            int size,
+
+            @RequestParam(name = "minReviews", defaultValue = "0")
+            long minReviews
     ) {
-        return rankingService.getRankings(page, size);
+        return rankingService.getRankings(page, size, minReviews);
     }
 }

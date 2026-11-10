@@ -20,7 +20,11 @@ public class SteamReviewRankingService {
         this.gameRepository = gameRepository;
     }
 
-    public RankingPage getRankings(int page, int size) {
+    public RankingPage getRankings(
+            int page,
+            int size,
+            long minReviews
+    ) {
         if (page < 0) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -35,7 +39,15 @@ public class SteamReviewRankingService {
             );
         }
 
+        if (minReviews < 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "최소 리뷰 수는 0 이상이어야 합니다."
+            );
+        }
+
         Page<Game> result = gameRepository.findReviewRankings(
+                minReviews,
                 PageRequest.of(page, size)
         );
 
@@ -50,7 +62,8 @@ public class SteamReviewRankingService {
                 result.getTotalElements(),
                 result.getTotalPages(),
                 result.isFirst(),
-                result.isLast()
+                result.isLast(),
+                minReviews
         );
     }
 
@@ -80,6 +93,7 @@ public class SteamReviewRankingService {
             long totalElements,
             int totalPages,
             boolean first,
-            boolean last
+            boolean last,
+            long minReviews
     ) {}
 }
