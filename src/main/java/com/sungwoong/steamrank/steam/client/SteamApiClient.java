@@ -29,7 +29,11 @@ public class SteamApiClient {
                     "appid": %d,
                     "languages": ["all"],
                     "num_per_page": 1,
-                    "review_type": 0
+                    "filter": 0,
+                    "day_range": 0,
+                    "review_type": 0,
+                    "purchase_type": 1,
+                    "filter_offtopic_activity": true
                 }
                 """.formatted(appId);
 
