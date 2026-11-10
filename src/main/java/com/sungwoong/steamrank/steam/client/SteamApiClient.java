@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.beans.factory.annotation.Value;
 import com.sungwoong.steamrank.steam.dto.SteamAppListResponse;
+import java.util.List;
 
 @Component
 public class SteamApiClient {
@@ -92,5 +93,36 @@ public class SteamApiClient {
                                 "게임 이름을 찾을 수 없습니다. 게임 ID: " + appId
                         )
                 );
+    }
+
+    public List<SteamAppListResponse.SteamApp> getApps() {
+        String inputJson = """
+            {
+                "include_games": true,
+                "include_dlc": false,
+                "include_software": false,
+                "include_videos": false,
+                "include_hardware": false,
+                "last_appid": 0,
+                "max_results": 20
+            }
+            """;
+
+        SteamAppListResponse result = restClient.get()
+                .uri(builder -> builder
+                        .path("/IStoreService/GetAppList/v1/")
+                        .queryParam("input_json", "{input}")
+                        .build(inputJson))
+                .header("x-webapi-key", apiKey)
+                .retrieve()
+                .body(SteamAppListResponse.class);
+
+        if (result == null
+                || result.response() == null
+                || result.response().apps() == null) {
+            throw new IllegalStateException("스팀 게임 목록을 가져오지 못했습니다.");
+        }
+
+        return result.response().apps();
     }
 }

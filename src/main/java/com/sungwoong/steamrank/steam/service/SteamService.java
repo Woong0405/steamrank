@@ -15,7 +15,7 @@ import java.time.ZoneId;
 import com.sungwoong.steamrank.steam.dto.GameRefreshResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
+import com.sungwoong.steamrank.steam.dto.SteamAppListResponse;
 import java.util.ArrayList;
 
 @Service
@@ -156,5 +156,9 @@ public class SteamService {
                 );
 
         return toSummary(game);
+    }
+
+    public List<SteamAppListResponse.SteamApp> getApps() {
+        return steamApiClient.getApps();
     }
 }

@@ -7,6 +7,7 @@ import com.sungwoong.steamrank.steam.service.SteamService;
 import java.util.List;
 import org.springframework.web.bind.annotation.PostMapping;
 import com.sungwoong.steamrank.steam.dto.GameRefreshResult;
+import com.sungwoong.steamrank.steam.dto.SteamAppListResponse;
 
 @RestController
 public class SteamController {
@@ -44,5 +45,10 @@ public class SteamController {
             @PathVariable("appId") int appId
     ) {
         return steamService.getGame(appId);
+    }
+
+    @GetMapping("/api/steam/apps")
+    public List<SteamAppListResponse.SteamApp> getApps() {
+        return steamService.getApps();
     }
 }
