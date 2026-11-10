@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 
+const REFRESH_DELAY_MS = 60000
+
 const numberFormat = new Intl.NumberFormat('ko-KR')
 
 const dateFormat = new Intl.DateTimeFormat('ko-KR', {
@@ -25,13 +27,16 @@ function formatUpdatedAt(value) {
 }
 
 function RankingResults({ mode }) {
-    const [result, setResult] = useState(null)
-    const [error, setError] = useState('')
+    const [state, setState] = useState({
+        result: null,
+        error: '',
+    })
 
     const isPlayers = mode === 'players'
 
     useEffect(() => {
         const controller = new AbortController()
+        let timerId
 
         async function loadRankings() {
             try {
@@ -41,6 +46,7 @@ function RankingResults({ mode }) {
 
                 const response = await fetch(url, {
                     signal: controller.signal,
+                    cache: 'no-store',
                 })
 
                 if (!response.ok) {
@@ -55,37 +61,60 @@ function RankingResults({ mode }) {
                 }
 
                 if (!controller.signal.aborted) {
-                    setResult({
-                        games,
-                        updatedAt: mode === 'players' ? data.updatedAt : null,
+                    setState({
+                        result: {
+                            games,
+                            updatedAt: mode === 'players' ? data.updatedAt : null,
+                        },
+                        error: '',
                     })
                 }
             } catch (exception) {
                 if (!controller.signal.aborted) {
-                    setError(exception.message || '순위를 불러오지 못했습니다.')
+                    setState(previous => ({
+                        ...previous,
+                        error: exception.message || '순위를 불러오지 못했습니다.',
+                    }))
+                }
+            } finally {
+                if (!controller.signal.aborted) {
+                    timerId = window.setTimeout(
+                        loadRankings,
+                        REFRESH_DELAY_MS,
+                    )
                 }
             }
         }
 
         loadRankings()
 
-        return () => controller.abort()
+        return () => {
+            controller.abort()
+            window.clearTimeout(timerId)
+        }
     }, [mode])
 
-    if (error) {
-        return <p role="alert">{error}</p>
-    }
+    const { result, error } = state
 
     if (!result) {
-        return <p role="status">순위를 불러오는 중입니다...</p>
-    }
-
-    if (result.games.length === 0) {
-        return <p>표시할 순위가 없습니다.</p>
+        return error ? (
+            <p role="alert">
+                {error} 1분 후 자동으로 다시 시도합니다.
+            </p>
+        ) : (
+            <p role="status">순위를 불러오는 중입니다...</p>
+        )
     }
 
     return (
         <section aria-label={isPlayers ? '동시 접속자 순위' : '평가 순위'}>
+            {error && (
+                <p role="alert">
+                    최신 순위를 받아오지 못해 마지막 조회 결과를 표시합니다.
+                    1분 후 자동으로 다시 시도합니다.
+                </p>
+            )}
+
             <div className="ranking-summary">
         <span>
           {isPlayers
@@ -95,90 +124,97 @@ function RankingResults({ mode }) {
 
                 {isPlayers && (
                     <span>
-            마지막 갱신: {formatUpdatedAt(result.updatedAt)}
+            데이터 기준: {formatUpdatedAt(result.updatedAt)}
           </span>
                 )}
             </div>
 
-            <div className="table-scroll">
-                <table>
-                    <caption className="visually-hidden">
-                        {isPlayers
-                            ? '현재 동시 접속자 수 내림차순'
-                            : '저장된 게임의 긍정 비율 내림차순'}
-                    </caption>
+            {result.games.length === 0 ? (
+                <p>표시할 순위가 없습니다.</p>
+            ) : (
+                <div className="table-scroll">
+                    <table>
+                        <caption className="visually-hidden">
+                            {isPlayers
+                                ? '현재 동시 접속자 수 내림차순'
+                                : '저장된 게임의 긍정 비율 내림차순'}
+                        </caption>
 
-                    <thead>
-                    <tr>
-                        <th scope="col">순위</th>
-                        <th scope="col">게임</th>
-
-                        {isPlayers ? (
-                            <th scope="col" className="numeric">
-                                현재 접속자
-                            </th>
-                        ) : (
-                            <>
-                                <th scope="col" className="numeric">긍정 비율</th>
-                                <th scope="col" className="numeric">전체 리뷰</th>
-                                <th scope="col">수집 시각 (한국)</th>
-                            </>
-                        )}
-                    </tr>
-                    </thead>
-
-                    <tbody>
-                    {result.games.map((game, index) => (
-                        <tr key={game.appId}>
-                            <td>{isPlayers ? game.rank : index + 1}</td>
-                            <td className="game-name">
-                                {isPlayers ? (
-                                    <a
-                                        href={`https://store.steampowered.com/app/${game.appId}/`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        aria-label={`${game.name} 스팀 상점, 새 탭에서 열기`}
-                                    >
-                                        {game.name}
-                                    </a>
-                                ) : (
-                                    <Link to={`/games/${game.appId}`}>
-                                        {game.name}
-                                    </Link>
-                                )}
-                            </td>
+                        <thead>
+                        <tr>
+                            <th scope="col">순위</th>
+                            <th scope="col">게임</th>
 
                             {isPlayers ? (
-                                <td className="numeric highlight">
-                                    {numberFormat.format(game.currentPlayers)}명
-                                </td>
+                                <th scope="col" className="numeric">
+                                    현재 접속자
+                                </th>
                             ) : (
                                 <>
-                                    <td className="numeric highlight">
-                                        {game.positiveRate.toFixed(2)}%
-                                    </td>
-                                    <td className="numeric">
-                                        {numberFormat.format(game.totalReviews)}
-                                    </td>
-                                    <td>
-                                        {game.collectedAt
-                                            ? game.collectedAt.replace('T', ' ').slice(0, 19)
-                                            : '수집 시각 없음'}
-                                    </td>
+                                    <th scope="col" className="numeric">긍정 비율</th>
+                                    <th scope="col" className="numeric">전체 리뷰</th>
+                                    <th scope="col">수집 시각 (한국)</th>
                                 </>
                             )}
                         </tr>
-                    ))}
-                    </tbody>
-                </table>
-            </div>
+                        </thead>
 
-            {isPlayers && (
-                <p className="ranking-note">
-                    스팀에서 제공한 접속자 차트입니다. 소프트웨어도 포함되며,
-                    게임명을 누르면 스팀 상점이 새 탭으로 열립니다.
-                </p>
+                        <tbody>
+                        {result.games.map((game, index) => (
+                            <tr key={game.appId}>
+                                <td>{isPlayers ? game.rank : index + 1}</td>
+                                <td className="game-name">
+                                    {isPlayers ? (
+                                        <a
+                                            href={`https://store.steampowered.com/app/${game.appId}/`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            aria-label={`${game.name} 스팀 상점, 새 탭에서 열기`}
+                                        >
+                                            {game.name}
+                                        </a>
+                                    ) : (
+                                        <Link to={`/games/${game.appId}`}>
+                                            {game.name}
+                                        </Link>
+                                    )}
+                                </td>
+
+                                {isPlayers ? (
+                                    <td className="numeric highlight">
+                                        {numberFormat.format(game.currentPlayers)}명
+                                    </td>
+                                ) : (
+                                    <>
+                                        <td className="numeric highlight">
+                                            {game.positiveRate.toFixed(2)}%
+                                        </td>
+                                        <td className="numeric">
+                                            {numberFormat.format(game.totalReviews)}
+                                        </td>
+                                        <td>
+                                            {game.collectedAt
+                                                ? game.collectedAt.replace('T', ' ').slice(0, 19)
+                                                : '수집 시각 없음'}
+                                        </td>
+                                    </>
+                                )}
+                            </tr>
+                        ))}
+                        </tbody>
+                    </table>
+                </div>
             )}
+
+            <p className="ranking-note">
+                화면을 열어두면 1분마다 최신 결과를 확인합니다.
+                {isPlayers && (
+                    <>
+                        {' '}접속자 데이터는 서버에서 수집 완료 후 5분 간격으로 갱신합니다.
+                        소프트웨어도 포함되며, 게임명을 누르면 스팀 상점이 새 탭으로 열립니다.
+                    </>
+                )}
+            </p>
         </section>
     )
 }
