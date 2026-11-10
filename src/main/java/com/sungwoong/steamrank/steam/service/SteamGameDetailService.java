@@ -1,6 +1,7 @@
 package com.sungwoong.steamrank.steam.service;
 
 import com.sungwoong.steamrank.steam.dto.GameDetailResponse;
+import com.sungwoong.steamrank.steam.dto.PlayerRankingResponse;
 import com.sungwoong.steamrank.steam.entity.Game;
 import com.sungwoong.steamrank.steam.entity.SteamApp;
 import com.sungwoong.steamrank.steam.repository.GameRepository;
@@ -14,13 +15,16 @@ public class SteamGameDetailService {
 
     private final GameRepository gameRepository;
     private final SteamAppRepository steamAppRepository;
+    private final SteamPlayerRankingService playerRankingService;
 
     public SteamGameDetailService(
             GameRepository gameRepository,
-            SteamAppRepository steamAppRepository
+            SteamAppRepository steamAppRepository,
+            SteamPlayerRankingService playerRankingService
     ) {
         this.gameRepository = gameRepository;
         this.steamAppRepository = steamAppRepository;
+        this.playerRankingService = playerRankingService;
     }
 
     public GameDetailResponse getDetail(int appId) {
@@ -38,7 +42,8 @@ public class SteamGameDetailService {
                     appId,
                     game.getName(),
                     createStoreUrl(appId),
-                    toReviewSummary(game)
+                    toReviewSummary(game),
+                    findPlayerInfo(appId)
             );
         }
 
@@ -52,8 +57,44 @@ public class SteamGameDetailService {
                 appId,
                 app.getName(),
                 createStoreUrl(appId),
-                null
+                null,
+                findPlayerInfo(appId)
         );
+    }
+
+    private GameDetailResponse.PlayerInfo findPlayerInfo(int appId) {
+        PlayerRankingResponse chart;
+
+        try {
+            chart = playerRankingService.getRankings();
+        } catch (ResponseStatusException exception) {
+            if (exception.getStatusCode().value() != 503) {
+                throw exception;
+            }
+
+            return new GameDetailResponse.PlayerInfo(
+                    "UNAVAILABLE",
+                    null,
+                    null,
+                    null
+            );
+        }
+
+        return chart.ranks().stream()
+                .filter(entry -> entry.appId() == appId)
+                .findFirst()
+                .map(entry -> new GameDetailResponse.PlayerInfo(
+                        "AVAILABLE",
+                        entry.rank(),
+                        entry.currentPlayers(),
+                        chart.updatedAt()
+                ))
+                .orElseGet(() -> new GameDetailResponse.PlayerInfo(
+                        "NOT_IN_TOP_100",
+                        null,
+                        null,
+                        chart.updatedAt()
+                ));
     }
 
     private GameDetailResponse.ReviewSummary toReviewSummary(Game game) {

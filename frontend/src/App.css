@@ -321,3 +321,15 @@ dd {
   outline: 2px solid #8acbff;
   outline-offset: 4px;
 }
+
+.detail-section {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #2a3e52;
+}
+
+.detail-section h2 {
+  margin: 0 0 16px;
+  color: #ffffff;
+  font-size: 21px;
+}
