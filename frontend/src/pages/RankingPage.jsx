@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import GameSearch from '../components/GameSearch.jsx'
 
 const REFRESH_DELAY_MS = 60000
 
@@ -226,6 +227,8 @@ function RankingPage() {
         <main>
             <h1>SteamRank</h1>
             <p>지금 많이 플레이하는 게임과 평가 좋은 게임을 찾아보세요.</p>
+
+            <GameSearch />
 
             <nav className="ranking-tabs" aria-label="순위 기준">
                 <button
