@@ -7,6 +7,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.beans.factory.annotation.Value;
 import com.sungwoong.steamrank.steam.dto.SteamAppListResponse;
 import java.util.List;
+import com.sungwoong.steamrank.steam.dto.SteamPlayerChartResponse;
 
 @Component
 public class SteamApiClient {
@@ -124,5 +125,23 @@ public class SteamApiClient {
         }
 
         return result.response().apps();
+    }
+
+    public SteamPlayerChartResponse.ChartResponse getPlayerChart() {
+        SteamPlayerChartResponse result = restClient.get()
+                .uri("/ISteamChartsService/GetGamesByConcurrentPlayers/v1/")
+                .retrieve()
+                .body(SteamPlayerChartResponse.class);
+
+        if (result == null
+                || result.response() == null
+                || result.response().ranks() == null
+                || result.response().ranks().isEmpty()) {
+            throw new IllegalStateException(
+                    "스팀 동시 접속자 순위를 가져오지 못했습니다."
+            );
+        }
+
+        return result.response();
     }
 }

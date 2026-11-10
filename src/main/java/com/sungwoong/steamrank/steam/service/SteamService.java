@@ -17,6 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.sungwoong.steamrank.steam.dto.SteamAppListResponse;
 import java.util.ArrayList;
+import com.sungwoong.steamrank.steam.dto.SteamPlayerChartResponse;
 
 @Service
 public class SteamService {
@@ -160,5 +161,9 @@ public class SteamService {
 
     public List<SteamAppListResponse.SteamApp> getApps() {
         return steamApiClient.getApps();
+    }
+
+    public SteamPlayerChartResponse.ChartResponse getPlayerChart() {
+        return steamApiClient.getPlayerChart();
     }
 }

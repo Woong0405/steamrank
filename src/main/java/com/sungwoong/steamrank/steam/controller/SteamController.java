@@ -8,6 +8,7 @@ import java.util.List;
 import org.springframework.web.bind.annotation.PostMapping;
 import com.sungwoong.steamrank.steam.dto.GameRefreshResult;
 import com.sungwoong.steamrank.steam.dto.SteamAppListResponse;
+import com.sungwoong.steamrank.steam.dto.SteamPlayerChartResponse;
 
 @RestController
 public class SteamController {
@@ -50,5 +51,10 @@ public class SteamController {
     @GetMapping("/api/steam/apps")
     public List<SteamAppListResponse.SteamApp> getApps() {
         return steamService.getApps();
+    }
+
+    @GetMapping("/api/steam/player-rankings")
+    public SteamPlayerChartResponse.ChartResponse getPlayerChart() {
+        return steamService.getPlayerChart();
     }
 }
