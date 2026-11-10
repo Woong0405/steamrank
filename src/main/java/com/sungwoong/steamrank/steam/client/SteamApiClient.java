@@ -9,12 +9,31 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import java.util.List;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+
+import java.net.http.HttpClient;
+import java.time.Duration;
 
 @Component
 public class SteamApiClient {
 
-    private final RestClient restClient =
-            RestClient.create("https://api.steampowered.com");
+    private final RestClient restClient = createRestClient();
+
+    private static RestClient createRestClient() {
+        HttpClient httpClient = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(5))
+                .build();
+
+        JdkClientHttpRequestFactory requestFactory =
+                new JdkClientHttpRequestFactory(httpClient);
+
+        requestFactory.setReadTimeout(Duration.ofSeconds(15));
+
+        return RestClient.builder()
+                .baseUrl("https://api.steampowered.com")
+                .requestFactory(requestFactory)
+                .build();
+    }
 
     private final String apiKey;
 
