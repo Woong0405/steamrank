@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 
 function GameSearch() {
     const [keyword, setKeyword] = useState('')
@@ -125,16 +126,9 @@ function GameSearch() {
                             <ul>
                                 {state.games.map(game => (
                                     <li key={game.appId}>
-                                        <a
-                                            href={`https://store.steampowered.com/app/${game.appId}/`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                        >
+                                        <Link to={`/games/${game.appId}`}>
                                             {game.name}
-                                            <span className="visually-hidden">
-                        {' '}스팀 상점, 새 탭에서 열기
-                      </span>
-                                        </a>
+                                        </Link>
                                         <span className="game-search-id">
                       ID: {game.appId}
                     </span>
@@ -143,7 +137,7 @@ function GameSearch() {
                             </ul>
 
                             <p className="game-search-help">
-                                이름순으로 표시합니다. 게임명을 누르면 스팀 상점이 새 탭으로 열립니다.
+                                이름순으로 표시합니다. 게임명을 누르면 상세 정보를 볼 수 있습니다.
                             </p>
                         </>
                     )}

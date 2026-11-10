@@ -165,20 +165,9 @@ function RankingResults({ mode }) {
                             <tr key={game.appId}>
                                 <td>{isPlayers ? game.rank : index + 1}</td>
                                 <td className="game-name">
-                                    {isPlayers ? (
-                                        <a
-                                            href={`https://store.steampowered.com/app/${game.appId}/`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            aria-label={`${game.name} 스팀 상점, 새 탭에서 열기`}
-                                        >
-                                            {game.name}
-                                        </a>
-                                    ) : (
-                                        <Link to={`/games/${game.appId}`}>
-                                            {game.name}
-                                        </Link>
-                                    )}
+                                    <Link to={`/games/${game.appId}`}>
+                                        {game.name}
+                                    </Link>
                                 </td>
 
                                 {isPlayers ? (
@@ -212,7 +201,7 @@ function RankingResults({ mode }) {
                 {isPlayers && (
                     <>
                         {' '}접속자 데이터는 서버에서 수집 완료 후 5분 간격으로 갱신합니다.
-                        소프트웨어도 포함되며, 게임명을 누르면 스팀 상점이 새 탭으로 열립니다.
+                        소프트웨어도 포함되며, 게임명을 누르면 상세 정보를 볼 수 있습니다.
                     </>
                 )}
             </p>
