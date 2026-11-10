@@ -127,7 +127,7 @@ public class SteamApiClient {
                 {
                     "include_games": true,
                     "include_dlc": false,
-                    "include_software": false,
+                    "include_software": true,
                     "include_videos": false,
                     "include_hardware": false,
                     "last_appid": %d,

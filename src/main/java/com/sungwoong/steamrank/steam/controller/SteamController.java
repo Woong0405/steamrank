@@ -1,26 +1,36 @@
 package com.sungwoong.steamrank.steam.controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.PathVariable;
-import com.sungwoong.steamrank.steam.dto.GameReviewSummary;
-import com.sungwoong.steamrank.steam.service.SteamService;
-import java.util.List;
-import org.springframework.web.bind.annotation.PostMapping;
+
 import com.sungwoong.steamrank.steam.dto.GameRefreshResult;
+import com.sungwoong.steamrank.steam.dto.GameReviewSummary;
+import com.sungwoong.steamrank.steam.dto.PlayerRankingResponse;
 import com.sungwoong.steamrank.steam.dto.SteamAppListResponse;
-import com.sungwoong.steamrank.steam.dto.SteamPlayerChartResponse;
+import com.sungwoong.steamrank.steam.service.SteamPlayerRankingService;
+import com.sungwoong.steamrank.steam.service.SteamService;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 public class SteamController {
 
     private final SteamService steamService;
+    private final SteamPlayerRankingService steamPlayerRankingService;
 
-    public SteamController(SteamService steamService) {
+    public SteamController(
+            SteamService steamService,
+            SteamPlayerRankingService steamPlayerRankingService
+    ) {
         this.steamService = steamService;
+        this.steamPlayerRankingService = steamPlayerRankingService;
     }
 
     @GetMapping("/api/steam/reviews/{appId}")
-    public GameReviewSummary getReviews(@PathVariable("appId") int appId) {
+    public GameReviewSummary getReviews(
+            @PathVariable("appId") int appId
+    ) {
         return steamService.getReviews(appId);
     }
 
@@ -54,7 +64,7 @@ public class SteamController {
     }
 
     @GetMapping("/api/steam/player-rankings")
-    public SteamPlayerChartResponse.ChartResponse getPlayerChart() {
-        return steamService.getPlayerChart();
+    public PlayerRankingResponse getPlayerChart() {
+        return steamPlayerRankingService.getRankings();
     }
 }
