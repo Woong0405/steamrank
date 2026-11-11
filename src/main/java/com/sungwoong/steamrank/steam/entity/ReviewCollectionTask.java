@@ -21,6 +21,9 @@ public class ReviewCollectionTask {
     @Column(name = "attempt_count", nullable = false)
     private int attemptCount;
 
+    @Column(name = "consecutive_failure_count", nullable = false)
+    private int consecutiveFailureCount;
+
     @Column(name = "last_attempt_at")
     private LocalDateTime lastAttemptAt;
 
@@ -36,6 +39,7 @@ public class ReviewCollectionTask {
     public void markSuccess(LocalDateTime attemptedAt) {
         status = "SUCCESS";
         attemptCount++;
+        consecutiveFailureCount = 0;
         lastAttemptAt = attemptedAt;
         nextAttemptAt = null;
         lastError = null;
@@ -47,11 +51,12 @@ public class ReviewCollectionTask {
     ) {
         status = "FAILED";
         attemptCount++;
+        consecutiveFailureCount++;
         lastAttemptAt = attemptedAt;
 
-        // 실패 횟수에 따라 5분, 10분, 20분, 40분, 최대 60분 후 재시도
+// 연속 실패 횟수에 따라 5분, 10분, 20분, 40분, 최대 60분 후 재시도
         long retryDelayMinutes =
-                5L << Math.min(attemptCount - 1, 4);
+                5L << Math.min(consecutiveFailureCount - 1, 4);
 
         nextAttemptAt = attemptedAt.plusMinutes(
                 Math.min(retryDelayMinutes, 60)
@@ -77,6 +82,10 @@ public class ReviewCollectionTask {
 
     public int getAttemptCount() {
         return attemptCount;
+    }
+
+    public int getConsecutiveFailureCount() {
+        return consecutiveFailureCount;
     }
 
     public LocalDateTime getLastAttemptAt() {

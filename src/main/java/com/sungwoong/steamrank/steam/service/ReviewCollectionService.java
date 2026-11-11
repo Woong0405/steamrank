@@ -67,11 +67,24 @@ public class ReviewCollectionService {
     }
 
     private BatchResult processBatch() {
-        List<ReviewCollectionTask> tasks =
-                taskRepository.findCollectableTasks(
-                        storageService.currentKoreanTime(),
-                        PageRequest.of(0, 10)
+        LocalDateTime now = storageService.currentKoreanTime();
+
+        List<ReviewCollectionTask> refreshTasks =
+                taskRepository.findRefreshableTasks(
+                        now.minusHours(24),
+                        PageRequest.of(0, 2)
                 );
+
+        List<ReviewCollectionTask> collectableTasks =
+                taskRepository.findCollectableTasks(
+                        now,
+                        PageRequest.of(0, 10 - refreshTasks.size())
+                );
+
+        List<ReviewCollectionTask> tasks =
+                new ArrayList<>(collectableTasks);
+
+        tasks.addAll(refreshTasks);
 
         int successCount = 0;
         List<Integer> failedAppIds = new ArrayList<>();

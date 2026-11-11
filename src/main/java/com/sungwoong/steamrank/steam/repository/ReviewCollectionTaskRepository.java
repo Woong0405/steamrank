@@ -18,13 +18,25 @@ public interface ReviewCollectionTaskRepository
             WHERE task.status = 'PENDING'
                OR (
                    task.status = 'FAILED'
-                   AND task.attemptCount < 5
+                   AND task.consecutiveFailureCount < 5
                    AND task.nextAttemptAt <= :now
                )
             ORDER BY task.appId ASC
             """)
     List<ReviewCollectionTask> findCollectableTasks(
             @Param("now") LocalDateTime now,
+            Pageable pageable
+    );
+
+    @Query("""
+        SELECT task
+        FROM ReviewCollectionTask task
+        WHERE task.status = 'SUCCESS'
+          AND task.lastAttemptAt <= :refreshBefore
+        ORDER BY task.lastAttemptAt ASC, task.appId ASC
+        """)
+    List<ReviewCollectionTask> findRefreshableTasks(
+            @Param("refreshBefore") LocalDateTime refreshBefore,
             Pageable pageable
     );
 
@@ -43,7 +55,7 @@ public interface ReviewCollectionTaskRepository
                 COALESCE(SUM(
                     CASE
                         WHEN task.status = 'FAILED'
-                             AND task.attemptCount >= 5
+                             AND task.consecutiveFailureCount >= 5
                         THEN 1
                         ELSE 0
                     END
