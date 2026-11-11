@@ -97,23 +97,32 @@ class ReviewCollectionTaskRepositoryTest {
             int attemptCount,
             LocalDateTime nextAttemptAt
     ) {
+        int consecutiveFailureCount =
+                "FAILED".equals(status) ? attemptCount : 0;
+
         entityManager.createNativeQuery("""
-                INSERT INTO review_collection_tasks (
-                    app_id,
-                    status,
-                    attempt_count,
-                    next_attempt_at
-                )
-                VALUES (
-                    :appId,
-                    :status,
-                    :attemptCount,
-                    :nextAttemptAt
-                )
-                """)
+            INSERT INTO review_collection_tasks (
+                app_id,
+                status,
+                attempt_count,
+                consecutive_failure_count,
+                next_attempt_at
+            )
+            VALUES (
+                :appId,
+                :status,
+                :attemptCount,
+                :consecutiveFailureCount,
+                :nextAttemptAt
+            )
+            """)
                 .setParameter("appId", appId)
                 .setParameter("status", status)
                 .setParameter("attemptCount", attemptCount)
+                .setParameter(
+                        "consecutiveFailureCount",
+                        consecutiveFailureCount
+                )
                 .setParameter("nextAttemptAt", nextAttemptAt)
                 .executeUpdate();
     }

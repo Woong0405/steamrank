@@ -11,7 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-
+import org.springframework.beans.factory.annotation.Value;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
@@ -32,6 +32,8 @@ public class SteamPlayerRankingService {
 
     private final AtomicReference<PlayerRankingResponse> cachedRankings =
             new AtomicReference<>();
+    @Value("${steam.player-ranking.enabled:true}")
+    private boolean enabled;
 
     public SteamPlayerRankingService(
             SteamApiClient steamApiClient,
@@ -59,6 +61,10 @@ public class SteamPlayerRankingService {
             fixedDelayString = "${steam.player-ranking.fixed-delay-ms:300000}"
     )
     public void refreshRankings() {
+        if (!enabled) {
+            return;
+        }
+
         log.info("동시 접속자 순위 갱신 시작");
 
         try {
